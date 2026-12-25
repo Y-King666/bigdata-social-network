@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>疫情舆情 · 逐秒监测</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="viewport">
+  <main id="stage">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="brand-text">
+          <h1>疫情舆情 <span>逐秒监测</span></h1>
+          <p>COVID-19 SOCIAL NETWORK MONITOR · 60 SEC WINDOW</p>
+        </div>
+      </div>
+      <div class="live-state">
+        <span id="phaseDot" class="phase-dot"></span>
+        <span id="phaseText">连接中</span>
+        <span class="live-sep"></span>
+        <span id="simDate" class="sim-date">等待数据</span>
+      </div>
+      <div class="controls">
+        <div class="speed-group" id="speedGroup" aria-label="回放倍速">
+          <button type="button" data-speed="1" class="active">1×</button>
+          <button type="button" data-speed="2">2×</button>
+          <button type="button" data-speed="5">5×</button>
+          <button type="button" data-speed="10">10×</button>
+        </div>
+        <button type="button" id="pauseBtn" class="ctrl-btn">暂停</button>
+        <button type="button" id="resetBtn" class="ctrl-btn reset">重置</button>
+        <button type="button" id="fullBtn" class="ctrl-btn ghost">全屏</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <article class="kpi kpi-time">
+        <div class="kpi-label">模拟时间 <em>北京时间</em></div>
+        <div class="kpi-value"><strong id="kpiTime">--:--:--</strong></div>
+        <div class="kpi-sub" id="kpiDate">等待数据</div>
+      </article>
+      <article class="kpi kpi-rate">
+        <div class="kpi-label">实时速率 <em>最近微批</em></div>
+        <div class="kpi-value"><strong id="kpiRate">N/A</strong><span class="unit">条 / 秒</span></div>
+        <div class="kpi-sub" id="kpiRateSub">逐秒聚合中</div>
+      </article>
+      <article class="kpi kpi-total">
+        <div class="kpi-label">累计事件 <em>自本次起点</em></div>
+        <div class="kpi-value"><strong id="kpiTotal">N/A</strong><span class="unit">条</span></div>
+        <div class="kpi-sub" id="kpiTotalSub">等待逐秒数据</div>
+      </article>
+      <article class="kpi kpi-alert">
+        <div class="kpi-label">累计告警 <em>规则命中</em></div>
+        <div class="kpi-value"><strong id="kpiAlerts">N/A</strong><span class="unit">条</span></div>
+        <div class="kpi-sub" id="kpiAlertSub">负面占比 / 突增</div>
+      </article>
+    </section>
+
+    <section class="main-grid">
+      <article class="panel chart-panel">
+        <div class="panel-head">
+          <h2>逐秒发帖速率</h2>
+          <div class="legend">
+            <span class="legend-item"><i class="swatch bar"></i>发帖量</span>
+            <span class="legend-item"><i class="swatch line"></i>正面占比</span>
+          </div>
+          <span class="panel-meta">最近 60 秒</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="mainChart"></canvas>
+          <div id="mainEmpty" class="empty-overlay">
+            <span>等待逐秒数据</span>
+            <small>重置后将从 2020-01-22 00:00:00 开始</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel chart-panel sentiment-panel">
+        <div class="panel-head">
+          <h2>情感构成</h2>
+          <div class="legend sentiment-legend">
+            <span class="legend-item"><i class="swatch pos"></i>正面 <b id="sentPos">N/A</b></span>
+            <span class="legend-item"><i class="swatch neu"></i>中性 <b id="sentNeu">N/A</b></span>
+            <span class="legend-item"><i class="swatch neg"></i>负面 <b id="sentNeg">N/A</b></span>
+          </div>
+          <span class="panel-meta">100% 堆叠</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="sentChart"></canvas>
+          <div id="sentEmpty" class="empty-overlay">
+            <span>等待逐秒数据</span>
+            <small>正面 / 中性 / 负面占比</small>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="panel rank-panel">
+        <div class="panel-head">
+          <h2>热点话题</h2>
+          <span class="panel-meta">60 秒滚动 Top 10</span>
+        </div>
+        <div id="topicRank" class="rank-list"></div>
+        <div id="topicEmpty" class="empty-note">暂无话题数据</div>
+      </article>
+
+      <article class="panel rank-panel">
+        <div class="panel-head">
+          <h2>地域分布</h2>
+          <span class="panel-meta">按用户省份 · 60 秒</span>
+        </div>
+        <div id="regionRank" class="rank-list"></div>
+        <div id="regionEmpty" class="empty-note">暂无地域数据</div>
+      </article>
+
+      <article class="panel table-panel">
+        <div class="panel-head">
+          <h2>逐秒数据</h2>
+          <span class="panel-meta">每秒一行 · 自动滑动</span>
+        </div>
+        <div class="table-head">
+          <span>时间</span><span class="num">发帖</span><span class="num">正面</span>
+          <span class="num">负面</span><span class="num">中性</span><span class="num">转发</span>
+          <span>热门话题</span>
+        </div>
+        <div id="tableViewport" class="table-viewport">
+          <div id="tableBody" class="table-body"></div>
+        </div>
+        <div id="tableEmpty" class="empty-note">等待逐秒数据</div>
+      </article>
+    </section>
+
+    <section class="alerts-strip">
+      <div class="alerts-title">
+        <span class="pulse-dot"></span>
+        <span>实时告警</span>
+        <b id="alertCount">0</b>
+      </div>
+      <div id="alertsList" class="alerts-list"></div>
+    </section>
+
+    <footer class="statusline">
+      <span id="statusLeft">正在连接大屏后端…</span>
+      <span id="statusRight">逐秒聚合 · 60 秒滚动窗口</span>
+    </footer>
+  </main>
+</div>
+
+<div id="resetModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-card">
+    <div class="modal-kicker">RESET THE CLOCK</div>
+    <h3 id="modalTitle">确认重置监测大屏？</h3>
+    <p>所有图表、排行榜与逐秒数据将归零，坐标轴清空；随后从 <b>2020-01-22 00:00:00</b> 重新开始逐秒回放。</p>
+    <div class="modal-actions">
+      <button type="button" id="modalCancel" class="ctrl-btn ghost">取消</button>
+      <button type="button" id="modalConfirm" class="ctrl-btn danger">确认重置</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
